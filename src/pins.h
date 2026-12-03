@@ -33,7 +33,7 @@ class Pin {
 public:
 	uint8_t _pin;
     Pin();
-    Pin(uint8_t pin, PIN_MODES mode);
+    Pin(uint8_t pin, PIN_MODES mode, uint8_t initialLevel = LOW);
     ~Pin();
 public:
     void write(uint8_t val);

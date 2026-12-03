@@ -253,7 +253,7 @@ J1850VPW* J1850VPW::init(uint8_t rxPin, uint8_t txPin)
 {
     init(rxPin);
 
-    __txPin = Pin(txPin, PIN_MODE_OUTPUT);
+    __txPin = Pin(txPin, PIN_MODE_OUTPUT, PASSIVE);
     __txPin.write(PASSIVE);
 
     //pinMode(BitBanger_LED_PIN, OUTPUT);
@@ -263,7 +263,7 @@ J1850VPW* J1850VPW::init(uint8_t rxPin, uint8_t txPin)
 
 J1850VPW* J1850VPW::initTx(uint8_t txPin)
 {
-    __txPin = Pin(txPin, PIN_MODE_OUTPUT);
+    __txPin = Pin(txPin, PIN_MODE_OUTPUT, PASSIVE);
     __txPin.write(PASSIVE);
     return this;
 }

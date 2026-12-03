@@ -39,7 +39,9 @@ Pin::Pin()
     this->_pin = -1;
 }
 
-Pin::Pin(uint8_t pin, PIN_MODES mode)
+// An output starts at initialLevel without first passing through the other
+// level: a TX pin must come up passive, or it pulses the bus.
+Pin::Pin(uint8_t pin, PIN_MODES mode, uint8_t initialLevel)
 {
     // Configure the pin based on the specified mode
 	if (mode == PIN_MODE_INPUT) {
@@ -47,8 +49,18 @@ Pin::Pin(uint8_t pin, PIN_MODES mode)
 	} else if (mode == PIN_MODE_INPUT_PULLUP) {
 		pinMode(pin, INPUT_PULLUP);
 	} else if (mode == PIN_MODE_OUTPUT) {
+#if defined(ARDUINO_ARCH_RENESAS)
+		// The core's pinMode(OUTPUT) also writes the output register LOW,
+		// so set direction and level in one register write instead.
+		R_IOPORT_PinCfg(NULL, g_pin_cfg[pin].pin,
+		                IOPORT_CFG_PORT_DIRECTION_OUTPUT |
+		                (initialLevel == LOW ? IOPORT_CFG_PORT_OUTPUT_LOW
+		                                     : IOPORT_CFG_PORT_OUTPUT_HIGH));
+#else
+		digitalWrite(pin, initialLevel);  // AVR: sets the level (or pull-up) first
 		pinMode(pin, OUTPUT);
-		digitalWrite(pin, LOW);  // Ensure it starts in a known state (LOW)
+		digitalWrite(pin, initialLevel);
+#endif
 	}
 
     this->_mode = mode;
