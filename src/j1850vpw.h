@@ -75,6 +75,7 @@ private:
 
 private:
     void onFrameRead();
+    void finishIdleFrame();
     J1850_ERRORS handleErrorsInternal(J1850_Operations op, J1850_ERRORS err);
 
     uint8_t* getBit(uint8_t id, uint8_t* pBit);

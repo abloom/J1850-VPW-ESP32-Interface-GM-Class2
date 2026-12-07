@@ -145,8 +145,10 @@ void J1850VPW::RxChanged()
             *msg_buf = 0;
             _IFRDetected = false;
         }
-        else
+        else if (!(curr == PASSIVE && diff > RX_EOF_MIN))
         {
+            // An idle gap ending is not an error: finishIdleFrame() may
+            // already have closed the frame before it.
             handleErrorsInternal(J1850_Read, J1850_ERR_PULSE_OUTSIDE_FRAME);
         }
         return;
@@ -284,9 +286,28 @@ J1850VPW* J1850VPW::onError(onErrorHandler errHandler)
     return this;
 }
 
+// The interrupt only sees a frame end when the bus next goes active, so
+// the last frame before a quiet bus would wait for the next frame. Close a
+// frame once the bus has been passive for longer than the end of frame.
+void J1850VPW::finishIdleFrame()
+{
+    noInterrupts();
+    if (_sofRead && __rxPin.read() == PASSIVE && micros() - _lastChange > RX_EOF_MIN)
+    {
+        _sofRead = false;
+        if (!_IFRDetected)
+        {
+            onFrameRead();
+        }
+    }
+    interrupts();
+}
+
 int8_t J1850VPW::tryGetReceivedFrame(uint8_t* pBuff, bool justValid /*= true*/)
 {
     uint8_t size;
+
+    finishIdleFrame();
 
     while (true)
     {
