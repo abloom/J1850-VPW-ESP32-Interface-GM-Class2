@@ -30,6 +30,7 @@ class Pin {
     
 
     PIN_MODES _mode;
+    bool _set;  // false for a default-constructed (unassigned) Pin
 public:
 	uint8_t _pin;
     Pin();

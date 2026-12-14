@@ -137,7 +137,7 @@ void J1850VPW::RxChanged()
 
     if (!_sofRead)
     {
-        if (_sofRead = (curr == ACTIVE && IS_BETWEEN(diff, RX_SOF_MIN, RX_SOF_MAX)))
+        if ((_sofRead = (curr == ACTIVE && IS_BETWEEN(diff, RX_SOF_MIN, RX_SOF_MAX))))
         {
             _byte = 0;
             _bit = 0;
@@ -397,7 +397,7 @@ uint8_t* J1850VPW::getBit(uint8_t id, uint8_t* pBit) {
 }
 
 // NB! Performance critical!!! Do not split
-uint8_t J1850VPW::send(uint8_t* pData, uint8_t nbytes, int16_t timeoutMs /*= -1*/)
+uint8_t J1850VPW::send(uint8_t* pData, uint8_t nbytes, int32_t timeoutMs /*= -1*/)
 {
     if (isReadonly())
     {
@@ -429,7 +429,7 @@ uint8_t J1850VPW::send(uint8_t* pData, uint8_t nbytes, int16_t timeoutMs /*= -1*
     {
         now = micros();
         unsigned long  start = now;
-        timeoutMs *= 1000; // convert to microseconds
+        unsigned long timeoutUs = (unsigned long)timeoutMs * 1000UL;
         while (micros() - now < TX_EOF)
         {
             if (__rxPin.read() == ACTIVE)
@@ -437,7 +437,7 @@ uint8_t J1850VPW::send(uint8_t* pData, uint8_t nbytes, int16_t timeoutMs /*= -1*
                 now = micros();
             }
 
-            if (micros() - start > timeoutMs)
+            if (micros() - start > timeoutUs)
             {
                 result = J1850_ERR_BUS_IS_BUSY;
                 goto stop;
@@ -517,7 +517,7 @@ stop:
 }
 
 // NB! Performance critical!!! Do not split
-uint8_t J1850VPW::sendWithNoCRC(uint8_t* pData, uint8_t nbytes, int16_t timeoutMs /*= -1*/)
+uint8_t J1850VPW::sendWithNoCRC(uint8_t* pData, uint8_t nbytes, int32_t timeoutMs /*= -1*/)
 {
     if (isReadonly())
     {
@@ -548,7 +548,7 @@ uint8_t J1850VPW::sendWithNoCRC(uint8_t* pData, uint8_t nbytes, int16_t timeoutM
     {
         now = micros();
         unsigned long  start = now;
-        timeoutMs *= 1000; // convert to microseconds
+        unsigned long timeoutUs = (unsigned long)timeoutMs * 1000UL;
         while (micros() - now < TX_EOF)
         {
             if (__rxPin.read() == ACTIVE)
@@ -556,7 +556,7 @@ uint8_t J1850VPW::sendWithNoCRC(uint8_t* pData, uint8_t nbytes, int16_t timeoutM
                 now = micros();
             }
 
-            if (micros() - start > timeoutMs)
+            if (micros() - start > timeoutUs)
             {
                 result = J1850_ERR_BUS_IS_BUSY;
                 goto stop;

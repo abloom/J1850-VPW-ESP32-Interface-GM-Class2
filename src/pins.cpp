@@ -15,7 +15,7 @@
 
 bool Pin::isEmpty() const
 {
-    return this->_pin == -1;
+    return !this->_set;
 }
 
 void Pin::write(uint8_t val)
@@ -36,7 +36,8 @@ Pin ::~Pin()
 Pin::Pin()
 {
     this->_mode = PIN_MODE_INPUT;
-    this->_pin = -1;
+    this->_set = false;
+    this->_pin = 0xFF;
 }
 
 // An output starts at initialLevel without first passing through the other
@@ -64,5 +65,6 @@ Pin::Pin(uint8_t pin, PIN_MODES mode, uint8_t initialLevel)
 	}
 
     this->_mode = mode;
+    this->_set = true;
     this->_pin = pin;
 }
