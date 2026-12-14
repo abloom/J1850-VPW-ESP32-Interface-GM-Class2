@@ -93,8 +93,8 @@ public:
     bool isReadonly() const;
 
     int8_t tryGetReceivedFrame(uint8_t* pBuff, bool justValid = true);
-    uint8_t send(uint8_t* pData, uint8_t size, int16_t timeoutMs = -1);
-    uint8_t sendWithNoCRC(uint8_t* pData, uint8_t size, int16_t timeoutMs = -1);
+    uint8_t send(uint8_t* pData, uint8_t size, int32_t timeoutMs = -1);
+    uint8_t sendWithNoCRC(uint8_t* pData, uint8_t size, int32_t timeoutMs = -1);
 
     void RxChanged();
 

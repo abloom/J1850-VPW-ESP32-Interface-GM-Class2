@@ -45,12 +45,20 @@ void Storage::push(uint8_t *buff, uint8_t size)
     this->_items[_last].size = size;
 }
 
+// push() runs from the RX edge ISR and moves _first when the ring wraps, so
+// the whole pop (index reads, advance and the slot copy) runs with interrupts
+// off. The copy is at most BS bytes, about 1 us. Call from thread context only:
+// interrupts() re-enables unconditionally.
 uint8_t Storage::tryPopItem(uint8_t *pBuff)
 {
     StorageItem *ptr;
+    uint8_t size;
+
+    noInterrupts();
 
     if (this->_first == -1 || this->_last == -1)
     {
+        interrupts();
         return 0;
     }
 
@@ -70,7 +78,10 @@ uint8_t Storage::tryPopItem(uint8_t *pBuff)
         }
     }
 
-    memcpy(pBuff, ptr->content, ptr->size);
+    size = ptr->size;
+    memcpy(pBuff, ptr->content, size);
 
-    return ptr->size;
+    interrupts();
+
+    return size;
 }
